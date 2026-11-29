@@ -1,0 +1,48 @@
+x-demo:
+  web: client
+  port: 80
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: healthyrolls
+      POSTGRES_USER: healthyrolls
+      POSTGRES_PASSWORD: healthyrolls
+    volumes:
+      - healthyrolls-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthyrolls -d healthyrolls"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    image: ghcr.io/levon-kadehjian/healthyrolls_hj-server:placeholder
+    command: ["--seed"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://db:5432/healthyrolls
+      DB_USER: healthyrolls
+      DB_PASSWORD: healthyrolls
+      JWT_SECRET: ${JWT_SECRET:-demo-only-jwt-secret-change-me-at-least-32-chars}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  client:
+    image: ghcr.io/levon-kadehjian/healthyrolls_hj-client:placeholder
+    depends_on:
+      server:
+        condition: service_healthy
+
+volumes:
+  healthyrolls-db:
