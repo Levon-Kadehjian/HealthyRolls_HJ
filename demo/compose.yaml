@@ -18,7 +18,7 @@ services:
       retries: 10
 
   server:
-    image: ghcr.io/levon-kadehjian/healthyrolls_hj-server:placeholder
+    image: ghcr.io/levon-kadehjian/healthyrolls_hj-server:59595ca9cef417f9bc014c42e9b2cd186d8aa603
     command: ["--seed"]
     depends_on:
       db:
@@ -39,7 +39,7 @@ services:
       start_period: 10s
 
   client:
-    image: ghcr.io/levon-kadehjian/healthyrolls_hj-client:placeholder
+    image: ghcr.io/levon-kadehjian/healthyrolls_hj-client:59595ca9cef417f9bc014c42e9b2cd186d8aa603
     depends_on:
       server:
         condition: service_healthy
